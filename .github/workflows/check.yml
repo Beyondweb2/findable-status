@@ -1,18 +1,21 @@
 # Checks findable.live and its direct address from GitHub's computers and saves the result here (check.mjs).
+# GitHub's own schedule runs hours late, so each run starts the next one itself: the "next" job waits in the "pause" environment (a 14-minute
+# wait timer, no computer in use while it waits), then starts a new run. The schedule stays only to restart the chain if it ever breaks.
 name: Is Findable up?
 on:
   schedule:
-    - cron: "7,22,37,52 * * * *"
+    - cron: "7,37 * * * *"
   workflow_dispatch:
-permissions:
-  contents: write
-concurrency:
-  group: check
-  cancel-in-progress: false
+permissions: {}
 jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 8
+    permissions:
+      contents: write
+    concurrency:
+      group: check
+      cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
         with:
@@ -24,3 +27,23 @@ jobs:
           git add history.json README.md
           git commit -m "Check $(date -u +'%Y-%m-%d %H:%M') UTC"
           git push
+  next:
+    needs: check
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: pause
+    permissions:
+      actions: write
+      contents: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+    steps:
+      - name: Start the next check, unless another chain made one in the last 10 minutes
+        run: |
+          last=$(gh api "repos/$REPO/contents/history.json" -H "Accept: application/vnd.github.raw" --jq .last.at || true)
+          age=$(( $(date +%s) - $(date -d "${last:-1970-01-01}" +%s) ))
+          echo "Last check: ${last:-none}, $age seconds ago"
+          if [ "$age" -lt 600 ]; then echo "Another chain is running, so this one stops."; exit 0; fi
+          gh workflow run check.yml --repo "$REPO" --ref main
