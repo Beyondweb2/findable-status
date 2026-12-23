@@ -1,0 +1,29 @@
+{
+ "v": 1,
+ "first": "2026-12-23T09:00:29.559Z",
+ "last": {
+  "at": "2026-12-23T09:00:29.559Z",
+  "site": {
+   "state": "up"
+  },
+  "direct": {
+   "state": "up"
+  }
+ },
+ "days": [
+  {
+   "day": "2026-12-23",
+   "checks": 1,
+   "down": {
+    "site": 0,
+    "direct": 0
+   },
+   "unknown": {
+    "site": 0,
+    "direct": 0
+   }
+  }
+ ],
+ "outages": [],
+ "gaps": []
+}
