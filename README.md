@@ -1,6 +1,6 @@
 # Is Findable up?
 
-**Last checked: 24 December 2026 at 00:30 (UK time).** If that was more than 90 minutes ago, checks have been missed and we don't know how things are now.
+**Last checked: 24 December 2026 at 00:45 (UK time).** If that was more than 90 minutes ago, checks have been missed and we don't know how things are now.
 
 | Address | At the last check |
 |---|---|
